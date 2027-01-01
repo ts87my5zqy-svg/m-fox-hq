@@ -4,7 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mirko 2027"><meta name="theme-color" content="#0a1122">
 <title>Mirko · 2027</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316223a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23efe9df'%3EM%3C/text%3E%3Ccircle cx='50' cy='16' r='4' fill='%23c4646f'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316223a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23efe9df'%3EM%3C/text%3E%3Ccircle cx='50' cy='16' r='4' fill='%23c4646f'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316223a'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23efe9df'%3EM%3C/text%3E%3Ccircle cx='50' cy='16' r='4' fill='%23c4646f'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Quicksand:wght@500;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
@@ -356,7 +357,7 @@ input[type=range]{--v:0%}
 /* ============ STORE ============ */
 const KEY='foxhq.v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||{};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full')}if(typeof syncPush==='function')syncPush()}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -396,15 +397,15 @@ const SECTIONS=[
  {id:'today',t:'Today',i:'◐',g:'Today',special:true},
  {id:'week',t:'My Week',i:'▦',g:'Today',special:true},
  {id:'work',t:'Work',i:'▣',g:'Work',special:true,lists:[
-  L('tickets','Tickets & tasks',[F('title','Task'),F('prio','Priority','sel',['Low','Normal','High','Urgent']),F('due','Due','date'),F('note','Notes','area')],{check:true}),
+  L('tickets','Tickets & tasks',[F('title','Task'),F('prio','Priority','sel',['Low','Normal','High','Urgent']),F('due','Due','date'),F('remind','Reminder (date & time)','dt'),F('note','Notes','area')],{check:true}),
   L('worklog','Work log',[F('date','Date','date'),F('title','What I did'),F('hours','Hours','num'),F('note','Notes / fixes','area')]),
   L('skills','Skills & certs',[F('title','Skill / cert'),F('status','Status','sel',['Want','Learning','Done']),F('link','Link','url')],{check:true})]},
  {id:'study',t:'Study',i:'◎',g:'Work',lists:[
-  L('courses','Courses & exams',[F('title','Course / exam'),F('where','Where (eCampus, online…)'),F('date','Date','date'),F('grade','Result'),F('prog','Progress %','num')],{check:true,prog:'prog'}),
-  L('studysess','Study sessions',[F('date','Date','date'),F('title','Topic'),F('min','Minutes','num')]),
+  L('courses','Courses & exams',[F('title','Course / exam'),F('where','Where (eCampus, online…)'),F('date','Date','date'),F('grade','Result'),F('prog','Progress %','num'),F('remind','Reminder (date & time)','dt')],{check:true,prog:'prog'}),
+  L('studysess','Study sessions',[F('date','Date','date'),F('title','Topic'),F('min','Minutes','num'),F('remind','Reminder (date & time)','dt')]),
   L('studynotes','Notes & resources',[F('title','Title'),F('link','Link','url'),F('note','Notes','area')])]},
  {id:'fitness',t:'Fitness',i:'◆',g:'Body',special:true,lists:[
-  L('workouts','Workouts',[F('date','Date','date'),F('title','Workout'),F('type','Type','sel',['Gym','Cardio','Walk','Home','Sport']),F('min','Minutes','num'),F('note','Sets / notes','area')]),
+  L('workouts','Workouts',[F('date','Date','date'),F('title','Workout'),F('type','Type','sel',['Gym','Cardio','Walk','Home','Sport']),F('min','Minutes','num'),F('remind','Reminder (date & time)','dt'),F('note','Sets / notes','area')]),
   L('lifts','Personal records',[F('title','Exercise'),F('val','Best (kg / reps)'),F('date','Date','date')])]},
  {id:'food',t:'Food',i:'◒',g:'Body',special:true,lists:[
   L('meals','Meal log',[F('date','Date','date'),F('when','Meal','sel',['Breakfast','Lunch','Dinner','Snack','Night shift']),F('title','What I ate'),F('note','Notes')]),
@@ -413,10 +414,11 @@ const SECTIONS=[
   L('grocery','Shopping list',[F('title','Item'),F('qty','Qty')],{check:true})]},
  {id:'money',t:'Money',i:'€',g:'Life',special:true,lists:[
   L('tx','Transactions',[F('date','Date','date'),F('title','What'),F('kind','Type','sel',['Expense','Income','Savings']),F('amt','Amount €','num'),F('cat','Category','sel',['Home','Food','Car','Fun','Tech','Travel','Bills','Other'])]),
+  L('bills','Bills & due dates',[F('title','Bill (rent, phone, insurance…)'),F('amt','Amount €','num'),F('due','Due','date'),F('remind','Reminder (date & time)','dt')],{check:true}),
   L('goalsm','Savings goals',[F('title','Goal'),F('target','Target €','num'),F('have','Saved €','num')],{prog:'calc'})]},
  {id:'car',t:'Car',i:'◈',g:'Life',lists:[
   L('fuel','Fuel',[F('date','Date','date'),F('amt','€','num'),F('litres','Litres','num'),F('km','Odometer km','num')]),
-  L('service','Maintenance & docs',[F('title','Item (NCT, tax, insurance, oil…)'),F('due','Due','date'),F('cost','Cost €','num'),F('note','Notes')],{check:true}),
+  L('service','Maintenance & docs',[F('title','Item (NCT, tax, insurance, oil…)'),F('due','Due','date'),F('cost','Cost €','num'),F('remind','Reminder (date & time)','dt'),F('note','Notes')],{check:true}),
   L('carx','Other car costs',[F('date','Date','date'),F('title','What'),F('amt','€','num')])]},
  {id:'dates',t:'Dates',i:'◷',g:'Life',special:true,lists:[
   L('dates','Important dates',[F('title','What'),F('date','Date','date'),F('end','Until (optional)','date'),F('type','Type','sel',['Birthday','Trip','Concert','Work','Other']),F('yearly','Every year','chk')])]},
@@ -426,12 +428,12 @@ const SECTIONS=[
   L('sources','Sources I follow',[F('title','Source'),F('link','Link','url')])]},
  {id:'sport',t:'Sport',i:'◍',g:'Interests',lists:[
   L('teams','My teams & drivers',[F('title','Team / driver'),F('sport','Sport')]),
-  L('matches','Matches & races',[F('date','Date','date'),F('title','Match / GP'),F('res','Result'),F('note','Notes')],{check:true}),
+  L('matches','Matches & races',[F('date','Date','date'),F('title','Match / GP'),F('remind','Reminder (date & time)','dt'),F('res','Result'),F('note','Notes')],{check:true}),
   L('f1','F1 2027 notes',[F('title','GP / topic'),F('note','Notes','area')])]},
  {id:'music',t:'Music',i:'♪',g:'Interests',lists:[
   L('artists','Artists',[F('title','Artist'),F('genre','Genre'),F('rate','Love','rate')]),
   L('playlists','Playlists',[F('title','Playlist'),F('link','Link','url'),F('mood','Mood')]),
-  L('gigs','Concerts',[F('title','Artist'),F('date','Date','date'),F('where','Venue'),F('note','Memory')],{check:true})]},
+  L('gigs','Concerts',[F('title','Artist'),F('date','Date','date'),F('where','Venue'),F('remind','Reminder (date & time)','dt'),F('note','Memory')],{check:true})]},
  {id:'tech',t:'Tech',i:'⌘',g:'Interests',lists:[
   L('projects','Projects',[F('title','Project'),F('stack','Stack'),F('status','Status','sel',['Idea','Building','Live','Paused']),F('link','Repo / link','url'),F('note','Notes','area')]),
   L('gear','Gear',[F('title','Device'),F('note','Specs / notes')]),
@@ -444,15 +446,15 @@ const SECTIONS=[
   L('games','Games',[F('title','Game'),F('platform','Platform'),F('status','Status','sel',['Backlog','Playing','Completed','Dropped']),F('rate','Rating','rate'),F('hours','Hours','num')])]},
  {id:'stream',t:'Streaming',i:'▶',g:'Interests',lists:[
   L('shows','Shows & films',[F('title','Title'),F('where','Platform'),F('status','Status','sel',['To watch','Watching','Watched']),F('rate','Rating','rate')]),
-  L('mystream','My stream schedule',[F('date','Date','date'),F('time','Time'),F('title','Stream / game'),F('plat','Twitch / YouTube…')],{check:true}),
+  L('mystream','My stream schedule',[F('date','Date','date'),F('time','Time','tm'),F('title','Stream / game'),F('plat','Twitch / YouTube…')],{check:true}),
   L('streamideas','Stream ideas',[F('title','Idea'),F('note','Notes','area')])]},
  {id:'perna',t:'PERNA Agency',i:'❦',g:'Create',lists:[
   L('perna_clients','Clients & leads',[F('title','Client'),F('status','Status','sel',['Lead','Contacted','Proposal','Active','Done']),F('contact','Contact'),F('value','Value €','num'),F('note','Notes','area')]),
   L('perna_proj','Projects',[F('title','Project'),F('status','Status','sel',['Idea','In progress','Review','Live']),F('link','Link','url'),F('note','Notes','area')]),
-  L('perna_tasks','Tasks (me & Manu)',[F('title','Task'),F('who','Who','sel',['Mirko','Manu','Both']),F('due','Due','date')],{check:true}),
+  L('perna_tasks','Tasks (me & Manu)',[F('title','Task'),F('who','Who','sel',['Mirko','Manu','Both']),F('due','Due','date'),F('remind','Reminder (date & time)','dt')],{check:true}),
   L('perna_ideas','Ideas',[F('title','Idea'),F('note','Details','area')])]},
  {id:'writing',t:'Writing',i:'✎',g:'Create',lists:[
-  L('writing','Stories & scripts',[F('title','Title'),F('kind','Type','sel',['Story','Script','Short film','Post','Other']),F('status','Status','sel',['Idea','Drafting','Editing','Done']),F('note','Logline / notes','area')]),
+  L('writing','Stories & scripts',[F('title','Title'),F('kind','Type','sel',['Story','Script','Short film','Post','Other']),F('status','Status','sel',['Idea','Drafting','Editing','Done']),F('note','Logline / notes','area'),F('remind','Reminder (date & time)','dt')]),
   L('writedraft','Drafts',[F('title','Title'),F('text','Text','area')])]},
  {id:'songs',t:'Songs',i:'♫',g:'Create',lists:[
   L('songs','Songs',[F('title','Song'),F('status','Status','sel',['Idea','Writing','Demo','Done']),F('chords','Chords / key'),F('lyrics','Lyrics','area')]),
@@ -496,7 +498,7 @@ function fieldIn(f,v,lk){const id=`f_${lk}_${f.k}`;v=v??'';
  if(f.type==='area')return`<textarea class="in full" id="${id}" placeholder="${f.label}">${esc(v)}</textarea>`;
  if(f.type==='rate')return`<select class="in" id="${id}"><option value="">${f.label}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${+v===n?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select>`;
  if(f.type==='chk')return`<label class="row sm mu"><input type="checkbox" id="${id}" ${v?'checked':''}> ${f.label}</label>`;
- const t=f.type==='num'?'number':f.type==='date'?'date':f.type==='url'?'url':'text';
+ const t=f.type==='num'?'number':f.type==='dt'?'datetime-local':f.type==='tm'?'time':f.type==='date'?'date':f.type==='url'?'url':'text';
  return`<input class="in" type="${t}" id="${id}" placeholder="${f.label}" value="${esc(v)}" ${f.type==='date'?`title="${f.label}"`:''}>`}
 function listCard(l,span='c12'){
  const items=coll(l.key);
@@ -510,6 +512,7 @@ function itemHTML(l,it,i){
   if(f.type==='url')return`<a href="${esc(v)}" target="_blank" rel="noopener">link ↗</a>`;
   if(f.type==='rate')return`<span style="color:var(--red)">${'★'.repeat(+v)}</span>`;
   if(f.type==='date')return fmtD(v);
+  if(f.type==='dt')return'⏰ '+new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(f.type==='sel')return`<span class="tag ${/Urgent|High|Dropped|Lead/.test(v)?'r':''}">${esc(v)}</span>`;
   if(f.type==='chk')return`<span class="tag">${f.label}</span>`;
   if(f.type==='area')return`<div style="white-space:pre-wrap;margin-top:4px;color:#b9c0d0">${esc(v)}</div>`;
@@ -669,14 +672,83 @@ function vArm(){clearTimeout(vTimer);vTimer=setTimeout(vLock,180000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vLock()});
 
 /* Settings */
-VIEWS.settings=()=>`<div class="grid"><div class="card c6"><div class="hd"><h3>Show / hide sections</h3></div><div class="list">${SECTIONS.filter(s=>!['today','settings'].includes(s.id)).map(s=>`<label class="it" style="align-items:center"><input type="checkbox" ${S.hidden.includes(s.id)?'':'checked'} onchange="togHide('${s.id}')"><div class="b">${s.i} ${s.t}</div></label>`).join('')}</div></div>
+VIEWS.settings=()=>`<div class="grid">${notifCard()}<div class="card c6"><div class="hd"><h3>Show / hide sections</h3></div><div class="list">${SECTIONS.filter(s=>!['today','settings'].includes(s.id)).map(s=>`<label class="it" style="align-items:center"><input type="checkbox" ${S.hidden.includes(s.id)?'':'checked'} onchange="togHide('${s.id}')"><div class="b">${s.i} ${s.t}</div></label>`).join('')}</div></div>
  <div class="card c6"><div class="hd"><h3>Water goal</h3></div><input class="in" type="number" min="1" max="16" value="${S.waterGoal||8}" onchange="S.waterGoal=+this.value||8;save()">
  <div class="hd" style="margin-top:20px"><h3>Backup</h3></div><p class="mu sm" style="margin-bottom:10px">Everything lives on this device. Save a backup to move it to another phone or laptop. The vault stays encrypted.</p>
  <div class="row"><button class="btn" onclick="backup()">Save backup</button><label class="btn gh">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label></div>
- <div class="hd" style="margin-top:20px"><h3>Add to home screen</h3></div><p class="mu sm">iPhone: open in Safari → Share → Add to Home Screen. Then always open Fox HQ from that icon.</p></div></div>`;
+ <div class="hd" style="margin-top:20px"><h3>Add to home screen</h3></div><p class="mu sm" style="margin-bottom:10px">Android: Chrome menu ⋮ → Install app (or Add to Home screen). iPhone: Safari → Share → Add to Home Screen. Then always open it from the icon.</p><button class="btn" id="instBtn" style="display:none" onclick="installApp()">Install app</button></div></div>`;
 function togHide(id){S.hidden=S.hidden.includes(id)?S.hidden.filter(x=>x!==id):[...S.hidden,id];save();renderNav()}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='mirko-2027-backup-'+today()+'.json';a.click()}
 function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);save();render();toast('Restored ✓')}catch(e){toast('Not a valid backup')}})}
+
+/* ============ NOTIFICATIONS (PWA + Web Push) ============ */
+const PUSH_FN='https://tpihqeanvmyrnpgluvad.supabase.co/functions/v1/mirko-push';
+const NT=[['note','Daily note from Manu','21:30'],['shift','Shift reminder (30 min before)'],['water','Water nudge','16:00'],['supp','Supplements','13:00'],['tasks','Tasks & tickets with a due date'],['dates','Birthdays, trips & concerts'],['car','Car: NCT, tax, insurance, service'],['money','Bills & payments'],['study','Study: courses, exams, sessions'],['fit','Workouts you plan'],['sport','Matches & races'],['stream','My stream schedule'],['custom','Anything with a reminder time']];
+S.notif=S.notif||{on:false,types:Object.fromEntries(NT.map(t=>[t[0],true])),quiet:{from:'05:00',to:'12:00'},times:{note:'21:30',water:'16:00',supp:'13:00',due:'13:00'},cap:6};
+for(const t of NT)if(S.notif.types[t[0]]===undefined)S.notif.types[t[0]]=true;
+const hm=s=>{const[a,b]=(s||'0:0').split(':').map(Number);return a*60+(b||0)};
+function inQuiet(m){const f=hm(S.notif.quiet.from),t=hm(S.notif.quiet.to);return f===t?false:f<t?(m>=f&&m<t):(m>=f||m<t)}
+function atOn(dISO,time){const d=new Date(dISO+'T'+(time||'12:00'));return d}
+function buildEvents(){
+ const n=S.notif,T=n.types,ev=[],now=Date.now(),horizon=now+90*864e5;
+ const add=(id,d,title,body,tag,prio=5)=>{if(!(d instanceof Date)||isNaN(d))return;let m=d.getHours()*60+d.getMinutes();
+  if(inQuiet(m)){const q=hm(n.quiet.to);d=new Date(d);d.setHours(Math.floor(q/60),q%60,0,0);if(d.getTime()<now-6e4)d.setDate(d.getDate()+1)}
+  const t=d.getTime();if(t<now-6e4||t>horizon)return;ev.push({id,at:t,title,body:body||'',tag:tag||id.split(':')[0],prio})};
+ const days=[];for(let k=0;k<91;k++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+k);days.push(d)}
+ for(const d of days){const k=iso(d),wd=(d.getDay()+6)%7;
+  if(T.note){const st=new Date(d.getFullYear(),0,1);const i=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-st)/864e5);add('note:'+k,atOn(k,n.times.note),'From Manu 🖤',NOTES[Math.min(i,364)]+' — M.','note',9)}
+  if(T.shift&&S.shift.days[wd]){const s=atOn(k,S.shift.start);s.setMinutes(s.getMinutes()-30);add('shift:'+k,s,'Shift in 30 minutes',S.shift.start+'–'+S.shift.end+' · Harristown. Drive safe.','shift',10)}
+  if(T.water)add('water:'+k,atOn(k,n.times.water),'Water check 💧','Goal today: '+(S.waterGoal||8)+' glasses. Log them in the planner.','water',3);
+  const sp=coll('supps').map(x=>x.title).filter(Boolean);if(T.supp&&sp.length)add('supp:'+k,atOn(k,n.times.supp),'Supplements',sp.join(', '),'supp',4)}
+ const due=(list,type,tk,dk,label,title)=>{if(!T[type])return;for(const it of coll(list)){if(it.done||!it[dk])continue;const t=title?title(it):it.title||label;
+   if(it.remind){add(type+':'+it.id+':r',new Date(it.remind),label,t,type,8)}
+   add(type+':'+it.id+':d',atOn(it[dk],n.times.due),label+' today',t,type,6)}};
+ due('tickets','tasks','','due','Work task');due('perna_tasks','tasks','','due','PERNA task');
+ due('service','car','','due','Car reminder');due('bills','money','','due','Bill due',it=>it.title+(it.amt?' · €'+it.amt:''));
+ due('courses','study','','date','Study',it=>it.title+(it.where?' · '+it.where:''));due('studysess','study','','date','Study session');
+ due('workouts','fit','','date','Workout');due('matches','sport','','date','Match / race');due('gigs','dates','','date','Concert');
+ // day-before for car and bills
+ for(const [l,ty,lab] of [['service','car','Due tomorrow'],['bills','money','Bill due tomorrow']])if(T[ty])for(const it of coll(l)){if(it.done||!it.due)continue;const d=atOn(it.due,'21:00');d.setDate(d.getDate()-1);add(ty+':'+it.id+':b',d,lab,it.title,ty,6);const w=atOn(it.due,n.times.due);w.setDate(w.getDate()-7);add(ty+':'+it.id+':w',w,'Due in a week',it.title,ty,4)}
+ if(T.stream)for(const it of coll('mystream')){if(it.done||!it.date)continue;const d=atOn(it.date,/^\d\d?:\d\d$/.test(it.time||'')?it.time.padStart(5,'0'):'20:00');d.setMinutes(d.getMinutes()-30);add('stream:'+it.id,d,'Stream in 30 min',it.title,'stream',7)}
+ if(T.dates){const Y=new Date().getFullYear();for(const it of coll('dates')){if(!it.date)continue;for(const y of it.yearly?[Y,Y+1]:[0]){let ds=it.date;if(y)ds=y+ds.slice(4);
+   add('dates:'+it.id+':'+ds,atOn(ds,'12:00'),it.type==='Birthday'?'Today: '+it.title:'Today: '+it.title,it.type==='Birthday'?'Don\'t forget to celebrate.':'Have a great one.','dates',9);
+   const b=atOn(ds,'21:00');b.setDate(b.getDate()-1);add('dates:'+it.id+':'+ds+':b',b,'Tomorrow: '+it.title,it.type==='Trip'?'Check passport, charger, tickets.':'Get ready.','dates',8);
+   for(const k of [30,7]){const w=atOn(ds,'20:00');w.setDate(w.getDate()-k);add('dates:'+it.id+':'+ds+':'+k,w,k+' days to go',it.title,'dates',4)}}}}
+ if(T.custom)for(const s of SECTIONS)for(const l of (s.lists||[]))for(const it of coll(l.key))if(it.remind&&!it.done&&!['tickets','perna_tasks','service','bills','courses','studysess','workouts','matches','gigs'].includes(l.key))add('custom:'+it.id,new Date(it.remind),'Reminder',it.title||l.name,'custom',8);
+ // daily cap: keep highest priority per day
+ const by={};for(const e of ev){const k=iso(new Date(e.at));(by[k]=by[k]||[]).push(e)}
+ const out=[];for(const k in by){by[k].sort((a,b)=>b.prio-a.prio);out.push(...by[k].slice(0,Math.max(1,n.cap||6)))}
+ return out.sort((a,b)=>a.at-b.at).map(({prio,...e})=>e)}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function swReg(){if(!('serviceWorker' in navigator))return null;return navigator.serviceWorker.register('sw.js')}
+async function pushSub(){const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+async function callFn(o){const r=await fetch(PUSH_FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});return r.json()}
+var _syncT;async function syncPush(now){clearTimeout(_syncT);const go=async()=>{try{if(!S.notif.on)return;const s=await pushSub();if(!s)return;const r=await callFn({action:'sync',token:S.notif.token,sub:s.toJSON(),events:buildEvents()});if(r.ok){S.notif.last=Date.now();S.notif.count=r.count;localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}};if(now)return go();_syncT=setTimeout(go,4000)}
+async function enableNotif(){
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'On iPhone: add to Home Screen first, then open from the icon':'This browser can\'t do notifications. Use Chrome.');return}
+ const code=(prompt('Pairing code (from Manu):')||'').trim();if(!code)return;
+ const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications blocked. Allow them in Chrome settings.');return}
+ try{await swReg();const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u((await (await fetch(PUSH_FN)).json()).vapidPublicKey)});
+  const res=await callFn({action:'sync',pair:code,sub:s.toJSON(),events:buildEvents()});
+  if(!res.ok){toast(res.error==='wrong code'?'Wrong pairing code':'Could not enable: '+res.error);return}
+  S.notif.token=res.token;S.notif.on=true;S.notif.last=Date.now();S.notif.count=res.count;save();
+  await callFn({action:'test',token:res.token});toast('Notifications on ✓');render()}catch(e){toast('Could not enable: '+e.message)}}
+async function disableNotif(){try{await callFn({action:'unsub',token:S.notif.token});const s=await pushSub();if(s)await s.unsubscribe()}catch(e){}S.notif.on=false;S.notif.token='';save();render();toast('Notifications off')}
+async function testNotif(){try{if(!S.notif.token){toast('Enable notifications first');return}const r=await callFn({action:'test',token:S.notif.token});toast(r.result==='ok'?'Test sent ✓':'Test failed: '+(r.result||r.error))}catch(e){toast('Test failed')}}
+function notifCard(){const n=S.notif;const nextE=n.on?buildEvents().slice(0,3):[];
+ return`<div class="card c12"><div class="hd"><h3>Notifications</h3><span class="mu sm">${n.on?'On'+(n.last?' · synced '+new Date(n.last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''):'Off'}</span></div>
+ <p class="mu sm" style="margin-bottom:10px">Reminders arrive even when the app is closed. Anything you add with a date updates them automatically.</p>
+ <div class="row">${n.on?`<button class="btn" onclick="testNotif()">Send a test</button><button class="btn gh" onclick="disableNotif()">Turn off</button>`:`<button class="btn" onclick="enableNotif()">Enable notifications</button>`}</div>
+ ${nextE.length?`<div class="mu sm" style="margin-top:10px">Next: ${nextE.map(e=>esc(e.title)+' · '+new Date(e.at).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})).join(' &nbsp;|&nbsp; ')}</div>`:''}
+ <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${NT.map(t=>`<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04)"><input type="checkbox" style="width:18px;height:18px;flex:none;accent-color:#c4646f" ${n.types[t[0]]?'checked':''} onchange="S.notif.types['${t[0]}']=this.checked;save()"><span style="flex:1;font-size:14px">${t[1]}</span>${t[2]?`<input class="in" style="width:96px;flex:none;padding:6px 8px" type="time" value="${n.times[t[0]]}" onchange="S.notif.times['${t[0]}']=this.value;save()">`:''}</label>`).join('')}</div>
+ <div style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center"><span class="mu sm">Quiet from</span><input class="in" style="width:110px" type="time" value="${n.quiet.from}" onchange="S.notif.quiet.from=this.value;save()"><span class="mu sm">Quiet until</span><input class="in" style="width:110px" type="time" value="${n.quiet.to}" onchange="S.notif.quiet.to=this.value;save()">
+ <span class="mu sm">Dated items at</span><input class="in" style="width:110px" type="time" value="${n.times.due}" onchange="S.notif.times.due=this.value;save()">
+ <span class="mu sm">Max per day</span><input class="in" style="width:80px" type="number" min="1" max="15" value="${n.cap||6}" onchange="S.notif.cap=+this.value||6;save()"></div></div>`}
+var _dip;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dip=e;const b=$('instBtn');if(b)b.style.display=''});
+function installApp(){if(_dip){_dip.prompt();_dip=null}else toast('Chrome menu ⋮ → Install app / Add to Home screen')}
+swReg().catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPush()});
+setTimeout(()=>syncPush(),2500);
 
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&(SEC[h]||h.startsWith('m:'))){cur=h;render()}});
 render();
