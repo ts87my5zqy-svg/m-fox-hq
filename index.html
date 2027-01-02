@@ -678,8 +678,8 @@ VIEWS.settings=()=>`<div class="grid">${notifCard()}<div class="card c6"><div cl
  <div class="row"><button class="btn" onclick="backup()">Save backup</button><label class="btn gh">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label></div>
  <div class="hd" style="margin-top:20px"><h3>Add to home screen</h3></div><p class="mu sm" style="margin-bottom:10px">Android: Chrome menu ⋮ → Install app (or Add to Home screen). iPhone: Safari → Share → Add to Home Screen. Then always open it from the icon.</p><button class="btn" id="instBtn" style="display:none" onclick="installApp()">Install app</button></div></div>`;
 function togHide(id){S.hidden=S.hidden.includes(id)?S.hidden.filter(x=>x!==id):[...S.hidden,id];save();renderNav()}
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='mirko-2027-backup-'+today()+'.json';a.click()}
-function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);save();render();toast('Restored ✓')}catch(e){toast('Not a valid backup')}})}
+async function backup(){const name='mirko-2027-backup-'+today()+'.json',txt=JSON.stringify(S);try{const file=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Planner backup'});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||typeof o!=='object')throw 0;if(!confirm('This replaces everything in the planner on THIS device with the backup. Continue?')){inp.value='';return}S=o;save();render();toast('Restored ✓')}catch(e){inp.value='';toast('Not a valid backup')}})}
 
 /* ============ NOTIFICATIONS (PWA + Web Push) ============ */
 const PUSH_FN='https://tpihqeanvmyrnpgluvad.supabase.co/functions/v1/mirko-push';
